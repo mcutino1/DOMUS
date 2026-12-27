@@ -1,0 +1,57 @@
+## 1. Scarica il backup
+
+Scarica `db/DOMUS.backup` dal repository. Apri **pgAdmin** e collegati al tuo server PostgreSQL locale con l’utente amministratore `postgres`. Usa la password che hai scelto durante l’installazione.
+
+## 2. Crea l’utente `www` e il database
+
+Apri il **Query Tool** sul database predefinito `postgres`. Esegui questo comando se il ruolo `www` non esiste già.
+
+```sql
+CREATE ROLE www LOGIN PASSWORD 'www';
+```
+
+Poi esegui **separatamente** questo comando per creare il database vuoto.
+
+```sql
+CREATE DATABASE "DOMUS" OWNER www;
+```
+
+Se hai già un database `DOMUS`, usa un database vuoto con un nome diverso per la prova, così conservi la tua copia.
+
+## 3. Ripristina il backup
+
+1. Aggiorna la voce **Databases** nella barra laterale.
+2. Fai clic destro sul database vuoto **DOMUS** e scegli **Restore…**.
+3. Seleziona il file `DOMUS.backup` e il formato **Custom or tar**.
+4. Avvia il ripristino. Al termine, aggiorna **Schemas → public → Tables**.
+
+## 4. Controlla il risultato
+
+Devono comparire le cinque tabelle `utenti`, `alloggi`, `prenotazioni`, `recensioni` e `notizie`. Apri il **Query Tool su DOMUS** ed esegui:
+
+```sql
+SELECT tablename, tableowner
+FROM pg_tables
+WHERE schemaname = 'public'
+ORDER BY tablename;
+```
+
+Il risultato deve mostrare **`www` come proprietario di tutte e cinque le tabelle**. Il backup include anche i dati di prova, quindi a questo punto puoi collegare il sito a `DOMUS` con l’utente PostgreSQL `www`.
+
+## Alternativa da terminale
+
+Se preferisci usare gli script, apri il terminale nella cartella del repository. Esegui i due comandi su un server dove il database DOMUS è ancora da creare.
+
+```sh
+psql -h localhost -U postgres -d postgres -f db/creazione.sql
+psql -h localhost -U www -d DOMUS -f db/popolamento.sql
+```
+
+Scegli una sola procedura. Il backup contiene già i dati di prova.
+
+## Account di prova per il sito
+
+- Host: `host@example.test`
+- Viaggiatore: `viaggiatore@example.test`
+
+La password di prova è `MamiDemo2027!` per entrambi.
